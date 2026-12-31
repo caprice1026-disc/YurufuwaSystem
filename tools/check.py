@@ -57,7 +57,9 @@ class Document(HTMLParser):
             if attr.get("rel") == "stylesheet":
                 self.stylesheets.append(attr["href"])
         if tag == "section":
-            self.sections.append(attr.get("id"))
+            section_id = attr.get("id")
+            check(section_id and attr.get("tabindex") == "-1", f"{self.path}#{section_id}: focus target")
+            self.sections.append(section_id)
         if tag == "a":
             self.record_anchor(attr["href"])
         if tag in {"img", "link", "a"}:
