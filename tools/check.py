@@ -7,12 +7,17 @@ from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1] / "public"
 ORIGIN = "https://yurufuwasystem.dev"
-CONTROLS = "/privacy/#controls"
 ISSUES = "https://github.com/caprice1026-disc/YurufuwaSystem/issues"
 CONTACT = "https://forms.gle/2CBCPpTao1Q57B6EA"
 PAGES = {"/": "ゆるふわシステム", "/services/": "サービス案内", "/terms/": "利用規約", "/privacy/": "プライバシーポリシー"}
 ASSETS = {"/site.css", "/favicon.svg"}
 NAVIGATION = ["/services/", "/services/#account", "/services/#contact"]
+# Keep these as standalone links so their full tap area stays active on narrow screens.
+SECTION_ACTIONS = {
+    "/terms/": {"withdrawal": {"/privacy/#controls"}},
+    "/services/": {"withdrawal": {"/privacy/#device-data", "/privacy/#controls", CONTACT}},
+    "/privacy/": {"controls": {"#unlink-device", "/services/#wikimf-withdrawal", "/services/#account-withdrawal"}},
+}
 
 
 def check(ok, message):
@@ -32,7 +37,7 @@ class Document(HTMLParser):
         self.contact_label = ""
         self.sections = []
         self.contact_links = set()
-        self.withdrawal_actions = set()
+        self.section_actions = {}
         self.stylesheets = []
         self.footer = set()
         self.tags = []
@@ -56,6 +61,8 @@ class Document(HTMLParser):
                 self.canonical = attr["href"]
             if attr.get("rel") == "stylesheet":
                 self.stylesheets.append(attr["href"])
+        if tag == "h3" and "id" in attr:
+            check(attr.get("tabindex") == "-1", f"{self.path}#{attr['id']}: focus target")
         if tag == "section":
             section_id = attr.get("id")
             check(section_id and attr.get("tabindex") == "-1", f"{self.path}#{section_id}: focus target")
@@ -76,8 +83,8 @@ class Document(HTMLParser):
             self.footer.add(href)
         if "contact" in self.sections:
             self.contact_links.add(href)
-        if "withdrawal" in self.sections and self.stack[-1] == "section":
-            self.withdrawal_actions.add(href)
+        if self.sections and self.stack[-1] == "section":
+            self.section_actions.setdefault(self.sections[-1], set()).add(href)
 
     def handle_endtag(self, tag):
         check(self.stack and self.stack.pop() == tag, f"{self.path}: unexpected </{tag}>")
@@ -102,10 +109,9 @@ class Document(HTMLParser):
         if path != "/":
             check(CONTACT in self.contact_links, f"{path}#contact: missing Google Form")
             check(ISSUES in self.contact_links, f"{path}#contact: missing GitHub Issues")
-        if path in {"/services/", "/terms/"}:
-            check(CONTROLS in self.withdrawal_actions, f"{path}#withdrawal: separate records link")
-        if path == "/services/":
-            check(CONTACT in self.withdrawal_actions, f"{path}#withdrawal: separate contact form")
+        for section, required in SECTION_ACTIONS.get(path, {}).items():
+            missing = required - self.section_actions.get(section, set())
+            check(not missing, f"{path}#{section}: missing standalone links: {sorted(missing)}")
         check(ASSETS <= {urlsplit(link).path for link in self.links}, f"{path}: assets")
         check(len(self.stylesheets) == 1 and re.fullmatch(r"/site\.css\?v=[1-9][0-9]*", self.stylesheets[0]),
               f"{path}: expected one versioned stylesheet")

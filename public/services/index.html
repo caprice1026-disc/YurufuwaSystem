@@ -8,7 +8,7 @@
   <title>サービス案内 | ゆるふわシステム</title>
   <link rel="canonical" href="https://yurufuwasystem.dev/services/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/site.css?v=3">
+  <link rel="stylesheet" href="/site.css?v=4">
 </head>
 <body id="top">
   <a class="skip" href="#main">本文へ移動</a>
@@ -64,24 +64,34 @@
         </ul>
         <p>ID と表示名はサービス間で共通です。プロフィールを公開すると、別のサービスでの活動と結び付く可能性があります。表示名の変更は次回のログイン時などに反映されます。</p>
         <p>ログイン方法を追加するには、今お使いの方法でログインし、共通アカウントの「ログイン連携」で「連携する」を選びます。</p>
+        <p>wikimf の Web 画面でログアウトしても、共通アカウントにはログインしたままです。共有端末では、共通アカウントの設定からもログアウトしてください。</p>
         <p class="access-note" id="account-access">共通アカウントは試用の案内を受けた方が対象です。設定画面は、許可された接続環境でのみ開けます。</p>
         <a class="action-link" href="https://auth.yurufuwasystem.dev/realms/yurufuwa/account/" aria-describedby="account-access">共通アカウントの設定を開く（試用者向け）</a>
       </section>
       <section id="withdrawal" tabindex="-1">
         <h2><span>04</span>記録の停止・削除と退会</h2>
-        <p>wikimf の設定で「Privacy &amp; data」を開きます。スマートフォンでは「More」から設定に進みます。</p>
-        <h3>クラウドへの記録を止める</h3>
-        <p>「全端末からのクラウド記録」をオフにして「設定を保存」を押すと、クラウドで新しい記録の受け付けが止まります。保存済みの記録は残ります。</p>
-        <p>端末内の記録は別の設定です。記録を止めたい端末ごとにオフにしてください。</p>
-        <h3>wikimf の履歴削除と退会</h3>
-        <p>本人確認を求められたら、先に済ませて設定画面に戻ります。<strong>本人確認だけでは削除されません。</strong></p>
+        <p>wikimf の Web 画面で設定を開きます。スマートフォンでは「More」から進みます。</p>
+        <h3>クラウドへの同期を止める</h3>
+        <p><strong>必要な記録は停止前に同期してください。</strong><span class="control-label">「Privacy &amp; data」</span>で「全端末からのクラウド記録」をオフにし、<span class="control-label">「設定を保存」</span>を押します。</p>
+        <p>どの端末からも新たに同期できなくなります。同期済みの記録は残ります。端末内での記録は端末ごとに停止してください。</p>
+        <p class="access-note"><strong>再開前に各端末の未送信分を確認してください。</strong>設定によっては、停止前の記録も自動送信されます。</p>
+        <h3>端末の連携解除や退会の前に</h3>
+        <p>クラウドの履歴やアカウントを削除しても、端末内の履歴や未送信の記録は残ることがあります。消す場合は<strong>連携解除やアカウント削除の前に</strong>各端末で削除してください。ダウンロードした JSON は保存先で削除します。</p>
+        <ul>
+          <li><strong>Chrome 拡張や Android Reader</strong> で連携を解除すると、その端末のログイン情報が消えます。</li>
+          <li><strong>サーバー側の端末認証</strong>を無効にするには、Web の<span class="control-label">「Account &amp; devices」</span>で「Account」タブを開き、「連携端末」で対象を確認して<span class="control-label">「端末を解除」</span>を選びます。同じ名前の端末を見分けられない場合は、解除を確定しないでください。</li>
+        </ul>
+        <a class="action-link" href="/privacy/#device-data">端末別の削除・連携解除の手順</a>
+        <h3 id="wikimf-withdrawal" tabindex="-1">wikimf の履歴削除と退会</h3>
+        <p>端末内の記録も消す場合は、先に各端末で削除してください。</p>
+        <p>wikimf の設定で<span class="control-label">「Privacy &amp; data」</span>を開きます。本人確認を求められたら、先に済ませて設定画面に戻ります。<strong>本人確認だけでは削除されません。</strong></p>
         <p>次のどちらかを選び、対象を確認して削除を確定します。</p>
         <ul>
           <li><strong>「履歴をすべて削除」</strong>では、読書活動の記録、手動で付けた読書状態、統計や称号のもとになるデータが削除されます。wikimf のアカウントは残ります。</li>
           <li><strong>「アカウントを削除」</strong>では、wikimf のアカウントと読書履歴が削除されます。共通アカウントとほかのサービスのデータは残ります。</li>
         </ul>
-        <a class="action-link" href="/privacy/#controls">記録の停止・保存・削除</a>
-        <h3>共通アカウントを退会する</h3>
+        <a class="action-link" href="/privacy/#controls">記録の停止・保存・削除の詳細</a>
+        <h3 id="account-withdrawal" tabindex="-1">共通アカウントを退会する</h3>
         <p>共通アカウントの退会には別の手続きが必要です。退会すると、連携中のサービスにログインできなくなります。</p>
         <ol>
           <li>各サービスで必要な記録を保存し、削除や退会の手続きを済ませます。</li>
