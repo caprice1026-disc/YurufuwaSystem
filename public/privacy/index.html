@@ -76,8 +76,8 @@
       </section>
       <section id="profile" tabindex="-1">
         <h2><span>05</span>プロフィールの公開範囲</h2>
-        <p><strong>読書記録を同期しても、記事一覧は公開されません。</strong>プロフィールの公開は初期状態でオフです。オンにして<span class="control-label">「設定を保存」</span>を押すと、共通のユーザー ID と設定済みの表示名が公開されます。同じ ID を使う別のサービスと活動が結び付く可能性があります。</p>
-        <p>総読書時間と獲得した称号は、それぞれ公開を許可した場合だけ表示します。記事ごとの履歴は公開プロフィールには載りません。</p>
+        <p><strong>読書記録を同期しても、公開プロフィールに記事一覧や記事ごとの履歴は載りません。</strong>プロフィールの公開は初期状態でオフです。オンにして<span class="control-label">「設定を保存」</span>を押すと、共通のユーザー ID と設定済みの表示名が公開されます。同じ ID を使う別のサービスと活動が結び付く可能性があります。</p>
+        <p>総読書時間と獲得した称号は、それぞれ公開するかどうかを選べます。称号を公開すると、達成条件から読書時間や記事数の下限が分かる場合があります。</p>
       </section>
       <section id="retention" tabindex="-1">
         <h2><span>06</span>保存期間と安全管理</h2>
@@ -106,17 +106,22 @@
         <p>消す場合は<strong>連携解除やアカウント削除の前に</strong>各端末で削除してください。解除後は以前の記録を開けなくなる場合があります。</p>
         <ul>
           <li><strong>Chrome 拡張</strong>では「破棄・連携解除」を開き、「保存済みの未送信を破棄」を選びます。</li>
-          <li><strong>Android Reader の記事履歴</strong>を消すには、「Account」で「端末内の記事履歴をすべて消去」を選びます。</li>
-          <li><strong>Android Reader の未送信分</strong>を消すには、「Account」で「クラウド読書記録に同意」をオフにし、未送信記録の破棄を選びます。<strong>同じアカウントで以前に連携したときの未送信分も、この端末から消えます。</strong></li>
+          <li>
+            <strong>Android Reader で連携中の履歴</strong>を消す場合は、「Account」を開きます。<span class="control-label">「端末内の記事履歴をすべて消去」</span>で消えるのは、現在の利用者の履歴だけです。今後も残さない場合は<span class="control-label">「端末内の記事履歴を保存」</span>をオフにします。
+            <p>未送信分も連携中に確認してください。<strong>同じアカウントで以前に連携したときの未送信分も破棄の対象です。</strong>すべて不要な場合だけ、<span class="control-label">「クラウド読書記録に同意」</span>をオフにし、未送信記録の破棄を選びます。</p>
+            <p><strong>ゲストの履歴</strong>は、連携せずに「Account」で消去できます。両方を使っている場合は、連携中の操作を済ませてからゲストに戻って消去してください。今後も残さない場合は、ゲストの状態でも保存がオフか確認してください。</p>
+          </li>
           <li><strong>ダウンロードした JSON</strong> が不要になったら、保存先でファイルを削除してください。</li>
         </ul>
         <h3 id="unlink-device" tabindex="-1">端末の連携を解除する</h3>
+        <p><strong>連携を解除する前に</strong>、Web の<span class="control-label">「Account &amp; devices」</span>で「Account」タブを開き、「連携端末」を確認します。</p>
+        <p>Chrome 拡張の<span class="control-label">「連携情報・表示名」</span>か Android Reader の<span class="control-label">「Account」</span>に端末番号が表示される場合は、Web の番号と照合してください。</p>
+        <p>古い版で番号がないときや、同じ名前の端末があるときは、種類や最終送信の表示も見比べます。<strong>対象を特定できなければ、解除を確定しないでください。</strong></p>
         <p>必要な記録は解除前に同期してください。再び連携しても、以前の未送信分は引き継げません。</p>
         <ul>
-          <li><strong>Chrome 拡張や Android Reader</strong> で連携を解除すると、その端末のログイン情報が消えます。この操作だけではサーバー側の端末認証は失効しません。</li>
-          <li><strong>サーバー側の端末認証を無効にする</strong>には、Web の<span class="control-label">「Account &amp; devices」</span>で「Account」タブを開きます。「連携端末」で対象を確認し、<span class="control-label">「端末を解除」</span>を選びます。同期済みの履歴は残ります。</li>
+          <li><strong>端末側で連携を解除</strong>すると、その端末のログイン情報が消え、端末番号も確認できなくなります。この操作だけではサーバー側の端末認証は失効しません。</li>
+          <li><strong>サーバー側の端末認証を無効にする</strong>には、Web の「連携端末」で<span class="control-label">「端末を解除」</span>を選び、対象を特定できたときだけ<span class="control-label">「解除する」</span>を押します。同期済みの履歴は残ります。</li>
         </ul>
-        <p>同じ名前の端末がある場合は、種類や最終送信の表示も見比べてください。対象を特定できたときだけ<span class="control-label">「解除する」</span>を押します。</p>
         <h3>クラウドの記録を保存・削除する</h3>
         <p>削除前に<span class="control-label">「Privacy &amp; data」</span>の「JSON をダウンロード」で必要な記録を保存してください。特定の記事の記録は、その記事の詳細画面から削除できます。</p>
         <p>本人確認を求められたら、先に済ませて設定画面に戻ります。<strong>本人確認だけでは削除されません。</strong></p>

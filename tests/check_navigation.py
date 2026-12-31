@@ -11,9 +11,10 @@ FILES = {url: (url.lstrip("/") + "index.html", "text/html; charset=utf-8") for u
 FILES["/site.css"] = ("site.css", "text/css")
 FILES["/favicon.svg"] = ("favicon.svg", "image/svg+xml")
 
-IN_VIEW = """el => {
+IN_VIEW = """(el, verticalTolerance = 0) => {
     const r = el.getBoundingClientRect();
-    return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth;
+    return r.top >= -verticalTolerance && r.bottom <= innerHeight + verticalTolerance
+        && r.left >= 0 && r.right <= innerWidth;
 }"""
 
 
@@ -54,22 +55,56 @@ def check_record_guidance(page, path, section):
 
     logout = page.locator("#account").inner_text() if path == "/services/" else guide
     assert "共通アカウントの設定からもログアウト" in logout
+    if path == "/services/":
+        before_unlink = guide[:guide.index("で連携を解除すると")]
+        for label in ("端末番号", "解除前に Web の「連携端末」と照合", "解除後は手元で番号を確認できません",
+                      "番号のない旧版", "最終送信"):
+            assert label in before_unlink, label
+        assert "解除を確定しない" in guide
     if path == "/privacy/":
         assert "ログアウトや連携解除で早めに無効" not in page.locator("#retention").inner_text()
         assert "このブラウザ" in guide and "端末認証は失効しません" in guide
         assert "停止・消去の前に同期" in page.locator("#device-data + p").inner_text()
-        assert guide.index("同じ名前") < guide.index("「解除する」")
-        cleanup = guide[warning:first_action]
-        for control in ("保存済みの未送信を破棄", "端末内の記事履歴をすべて消去"):
-            assert control in cleanup, control
-        # Android's button label varies by version. The switch and scope are the same.
-        assert cleanup.index("「クラウド読書記録に同意」をオフ") < cleanup.index("未送信記録の破棄")
-        assert "同じアカウントで以前に連携" in cleanup
+        check_local_records(guide[warning:first_action])
+        check_unlink_order(guide[guide.index("端末の連携を解除する"):])
+        profile = page.locator("#profile").inner_text()
+        for label in ("記事一覧や記事ごとの履歴", "称号を公開", "達成条件", "読書時間や記事数の下限"):
+            assert label in profile, label
+
+
+def check_local_records(cleanup):
+    assert "保存済みの未送信を破棄" in cleanup
+    # Returning to guest mode too early can prevent cleanup for the linked user.
+    linked, guest = cleanup.split("ゲストの履歴", 1)
+    history, pending = linked.split("未送信分も連携中", 1)
+    for label in ("端末内の記事履歴をすべて消去", "現在の利用者", "連携中の履歴を消す場合"):
+        assert label in history, label
+    assert history.index("端末内の記事履歴を保存") < history.index("オフ")
+    # Android's button label varies by version. The switch and scope are the same.
+    assert pending.index("同じアカウントで以前に連携") < pending.index("すべて不要な場合だけ")
+    assert pending.index("「クラウド読書記録に同意」をオフ") < pending.index("未送信記録の破棄")
+    assert "連携せずに「Account」で消去" in guest
+    assert guest.index("連携中の操作を済ませてから") < guest.index("ゲストに戻って") < guest.index("保存がオフ")
+
+
+def check_unlink_order(steps):
+    # The local device number disappears when the user unlinks.
+    first_action = min(steps.index("端末側で連携を解除"), steps.index("「端末を解除」"))
+    preparation = steps[:first_action]
+    for label in ("解除する前に", "「連携端末」", "Chrome 拡張の「連携情報・表示名」",
+                  "Android Reader の「Account」", "端末番号", "照合", "古い版", "同じ名前", "種類", "最終送信"):
+        assert label in preparation, label
+    assert preparation.index("照合") < preparation.index("解除を確定しない")
+    assert steps.index("対象を特定できたときだけ") < steps.index("「解除する」")
 
 
 def check_control_labels(page, section):
     labels = page.locator(f"{section} .control-label")
-    assert {"「Privacy & data」", "「設定を保存」"} <= set(labels.all_text_contents())
+    expected = {"「Privacy & data」", "「設定を保存」", "「端末を解除」"}
+    if section == "#controls":
+        expected.update({"「連携情報・表示名」", "「端末内の記事履歴を保存」",
+                         "「端末内の記事履歴をすべて消去」", "「クラウド読書記録に同意」"})
+    assert expected <= set(labels.all_text_contents())
     for label in labels.element_handles():
         one_line = label.evaluate("el => el.offsetHeight <= parseFloat(getComputedStyle(el).lineHeight) + 1")
         assert one_line, label.inner_text()
@@ -135,7 +170,11 @@ def check_back(page, previous, href):
     # History navigation may show the fragment heading or restore the previous scroll position.
     fragment = urlsplit(previous).fragment
     targets = f'h3#{fragment}, section#{fragment} > h2, .copy a[href="{href}"]'
-    page.wait_for_function(f"selector => Array.from(document.querySelectorAll(selector)).some({IN_VIEW})", arg=targets)
+    # Chromium can restore a fractional link edge at the next whole scroll pixel.
+    page.wait_for_function(
+        f"selector => Array.from(document.querySelectorAll(selector)).some(el => ({IN_VIEW})(el, 1))",
+        arg=targets,
+    )
 
 
 def check_steps(page, activate=None):
@@ -223,7 +262,7 @@ def check_navigation(page):
             check_steps(page, activate)
         print(f"OK: {width}px, contact, shortcuts, procedure links, Back, keyboard, mouse and touch")
 
-    for width, height, font_size in ((320, 640, 16), (960, 540, 16), (960, 540, 32)):
+    for width, height, font_size in ((320, 640, 16), (320, 640, 32), (960, 540, 16), (960, 540, 32)):
         page.set_viewport_size({"width": width, "height": height})
         for path in PAGES[1:]:
             check_contents(page, path, font_size)
