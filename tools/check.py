@@ -7,6 +7,7 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[1] / "public"
 ORIGIN = "https://yurufuwasystem.dev"
 ISSUES = "https://github.com/caprice1026-disc/YurufuwaSystem/issues"
+CONTACT = "https://forms.gle/2CBCPpTao1Q57B6EA"
 PAGES = {"/": "ゆるふわシステム", "/services/": "サービス案内", "/terms/": "利用規約", "/privacy/": "プライバシーポリシー"}
 ASSETS = {"/site.css", "/favicon.svg"}
 
@@ -80,6 +81,8 @@ def main():
             check(doc.tags.count(tag) == 1, f"{path}: {tag}")
         check({"/privacy/", "/terms/"} <= doc.footer, f"{path}: footer")
         check({ISSUES, "/", "/services/", "/services/#account"} <= set(doc.links), f"{path}: navigation")
+        if path in {"/services/", "/terms/", "/privacy/"}:
+            check(CONTACT in doc.links, f"{path}: contact form")
         check(ASSETS <= {urlsplit(link).path for link in doc.links}, f"{path}: assets")
 
     for path, doc in docs.items():
