@@ -8,7 +8,7 @@
   <title>サービス案内 | ゆるふわシステム</title>
   <link rel="canonical" href="https://yurufuwasystem.dev/services/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/site.css?v=1">
+  <link rel="stylesheet" href="/site.css?v=2">
 </head>
 <body id="top">
   <a class="skip" href="#main">本文へ移動</a>
@@ -21,14 +21,11 @@
       <nav class="primary" aria-label="メインメニュー">
         <a href="/services/" aria-current="page">サービス</a>
         <a href="/services/#account">共通アカウント</a>
-        <a class="ask" href="https://github.com/caprice1026-disc/YurufuwaSystem/issues" aria-label="一般のご質問（GitHub Issues・公開）">
-          一般のご質問
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
-        </a>
+        <a href="/services/#contact">お問い合わせ</a>
       </nav>
     </div>
   </header>
-  <main class="document wrap" id="main">
+  <main class="document wrap" id="main" tabindex="-1">
     <div class="intro">
       <a class="back" href="/">← トップページ</a>
       <h1>サービス案内</h1>
@@ -53,29 +50,46 @@
       <section id="wikimf">
         <h2><span>02</span>wikimf</h2>
         <p>Wikipedia で読んだ記事や読書時間を記録し、あとで振り返るサービスです。日本語版と英語版に対応しています。Wikipedia および Wikimedia Foundation とは独立した非公式のサービスです。</p>
-        <p>端末での読書記録、クラウドへの同期、プロフィールの公開はそれぞれ選べます。同期した記事の一覧は公開されません。詳しくは<a href="/privacy/#reading">読書記録の扱い</a>をご覧ください。</p>
-        <p><a href="https://wikimf.yurufuwasystem.dev/">wikimf を開く（試用者向け）</a></p>
+        <p>読書の記録には、パソコンでは Chrome 拡張、Android 端末では Android Reader を使います。どちらも現在は試用の案内を受けた方が対象です。</p>
+        <p>端末での記録、クラウドへの同期、プロフィールの公開はそれぞれ選べます。同期した記事の一覧は公開されません。</p>
+        <a class="action-link" href="/privacy/#reading">読書記録の扱い</a>
+        <a class="action-link" href="https://wikimf.yurufuwasystem.dev/">wikimf を開く（試用者向け）</a>
       </section>
-      <section id="account">
+      <section id="account" tabindex="-1">
         <h2><span>03</span>共通アカウント</h2>
         <p>対応するサービスには、同じ YurufuwaSystem アカウントでログインできます。初めて利用するときは、Google または GitHub で本人確認をして、共通ユーザー ID を決めます。</p>
         <ul>
-        <li><strong>共通ユーザー ID（@ID）</strong>は一度決めると変更できません。英小文字、数字、下線を使い、先頭の @ を除いて3〜20文字で入力します。退会後も同じ ID は使えません。</li>
-        <li><strong>表示名</strong>はご本人がいつでも変更できます。設定は任意です。空欄のときは @ID だけが表示されます。</li>
+          <li><strong>共通ユーザー ID（@ID）</strong>は一度決めると変更できません。英小文字、数字、下線を使い、先頭の @ を除いて3〜20文字で入力します。退会後も同じ ID は使えません。</li>
+          <li><strong>表示名</strong>はご本人がいつでも変更できます。設定は任意です。空欄のときは @ID だけが表示されます。</li>
         </ul>
         <p>ID と表示名はサービス間で共通です。プロフィールを公開すると、別のサービスでの活動と結び付く可能性があります。表示名の変更は次回のログイン時などに反映されます。</p>
-        <p><a href="https://auth.yurufuwasystem.dev/realms/yurufuwa/account/">共通アカウントの設定を開く（試用者向け）</a></p>
+        <p class="access-note" id="account-access">共通アカウントは試用の案内を受けた方が対象です。設定画面は、許可された接続環境でのみ開けます。</p>
+        <a class="action-link" href="https://auth.yurufuwasystem.dev/realms/yurufuwa/account/" aria-describedby="account-access">共通アカウントの設定を開く（試用者向け）</a>
       </section>
       <section id="withdrawal">
         <h2><span>04</span>退会と記録の削除</h2>
-        <p><strong>wikimf だけを退会する場合</strong>は、設定の「Privacy &amp; data」で「アカウントを削除」を選び、本人確認を行います。wikimf のアカウントと履歴が削除されます。共通アカウントとほかのサービスのデータは残ります。履歴だけを消す操作もあります。詳しくは<a href="/privacy/#controls">記録の管理と削除</a>をご覧ください。</p>
-        <p><strong>共通アカウントを退会する場合</strong>は別の手続きが必要です。利用中のサービスにログインできなくなるため、先に各サービスで必要な記録を保存し、削除や退会の手続きを済ませてください。その後、<a href="https://forms.gle/2CBCPpTao1Q57B6EA" rel="noreferrer">お問い合わせフォーム</a>で「その他」を選び、件名に「共通アカウントの退会希望」とご記入ください。</p>
+        <h3>wikimf だけを退会する</h3>
+        <p>設定の「Privacy &amp; data」で「アカウントを削除」を選び、本人確認を行います。</p>
+        <p>wikimf のアカウントと読書履歴が削除されます。共通アカウントとほかのサービスのデータは残ります。</p>
+        <p>履歴だけを消したい場合は、同じ画面で「履歴をすべて削除」を選んでください。</p>
+        <a class="action-link" href="/privacy/#controls">記録の管理と削除</a>
+        <h3>共通アカウントを退会する</h3>
+        <p>共通アカウントの退会には別の手続きが必要です。退会すると、連携中のサービスにログインできなくなります。</p>
+        <ol>
+          <li>各サービスで必要な記録を保存し、削除や退会の手続きを済ませます。</li>
+          <li>個別相談用の Google フォームで「その他」を選び、件名に「共通アカウントの退会希望」と入力します。</li>
+        </ol>
+        <a class="action-link" href="https://forms.gle/2CBCPpTao1Q57B6EA" rel="noreferrer">個別相談の Google フォーム（非公開）</a>
       </section>
-      <section id="contact">
+      <section id="contact" tabindex="-1">
         <h2><span>05</span>お問い合わせ</h2>
-        <p>共通アカウントの退会や、ご自身の情報の開示・訂正・削除など、個別のご相談は<a href="https://forms.gle/2CBCPpTao1Q57B6EA" rel="noreferrer">お問い合わせフォーム（Google フォーム）</a>からお送りください。</p>
+        <h3>個別のご相談（非公開）</h3>
+        <p>共通アカウントの退会や、ご自身の情報の開示・訂正・削除など、個別のご相談はお問い合わせフォームで受け付けています。</p>
         <p>返信をご希望の場合は、連絡の取れるメールアドレスをご記入ください。パスワード、認証コード、復旧キーは入力しないでください。</p>
-        <p>一般のご質問には<a href="https://github.com/caprice1026-disc/YurufuwaSystem/issues">GitHub Issues</a> もご利用いただけます。<strong>投稿は誰でも読めます。</strong>氏名やメールアドレス、読書履歴、認証情報などは書き込まないでください。</p>
+        <a class="action-link" href="https://forms.gle/2CBCPpTao1Q57B6EA" rel="noreferrer">Google フォームで相談する（非公開）</a>
+        <h3>一般のご質問（公開）</h3>
+        <p>使い方などの一般的なご質問には GitHub Issues もご利用いただけます。<strong>投稿は誰でも読めます。</strong>氏名やメールアドレス、読書履歴、認証情報などは書き込まないでください。</p>
+        <a class="action-link" href="https://github.com/caprice1026-disc/YurufuwaSystem/issues">GitHub Issues で質問する（公開）</a>
       </section>
       <a class="back" href="#top">↑ ページの先頭へ</a>
     </div>

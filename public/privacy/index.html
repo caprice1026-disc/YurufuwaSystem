@@ -8,7 +8,7 @@
   <title>プライバシーポリシー | ゆるふわシステム</title>
   <link rel="canonical" href="https://yurufuwasystem.dev/privacy/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/site.css?v=1">
+  <link rel="stylesheet" href="/site.css?v=2">
 </head>
 <body id="top">
   <a class="skip" href="#main">本文へ移動</a>
@@ -21,14 +21,11 @@
       <nav class="primary" aria-label="メインメニュー">
         <a href="/services/">サービス</a>
         <a href="/services/#account">共通アカウント</a>
-        <a class="ask" href="https://github.com/caprice1026-disc/YurufuwaSystem/issues" aria-label="一般のご質問（GitHub Issues・公開）">
-          一般のご質問
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
-        </a>
+        <a href="/services/#contact">お問い合わせ</a>
       </nav>
     </div>
   </header>
-  <main class="document wrap" id="main">
+  <main class="document wrap" id="main" tabindex="-1">
     <div class="intro">
       <a class="back" href="/">← トップページ</a>
       <h1>プライバシーポリシー</h1>
@@ -66,7 +63,7 @@
         <p>wikimf は、ログイン時に共通認証サービスから内部識別子、ユーザー ID、任意の表示名、本人確認の時刻を受け取ります。読書記録を正しいアカウントに結び付け、プロフィールを表示し、削除などの操作に再認証が必要か判断するためです。</p>
         <p>外部アカウントのメールアドレス、ユーザー名、画像、アクセストークンは wikimf に渡しません。wikimf が読書履歴を共通認証サービスや Google、GitHub に送ることもありません。</p>
       </section>
-      <section id="reading">
+      <section id="reading" tabindex="-1">
         <h2><span>04</span>wikimf の読書記録</h2>
         <p>Android Reader と Chrome 拡張は、日本語版・英語版 Wikipedia の記事で、画面に表示した範囲や操作しながら読んだ時間を端末で計測します。これをもとに読了の目安や読んだ文字数を計算します。</p>
         <p>クラウド記録は初期状態でオフです。アカウントで許可し、連携した端末でも同意すると、その端末から次の情報を同期します。</p>
@@ -89,7 +86,7 @@
         <p>wikimf は端末名や種類、連携日時、最終利用日時、認証の期限と失効状態を管理します。Web のログインには Cookie を使い、テーマの設定はブラウザに保存します。Web ログインの有効期間は7日、端末の認証は90日です。ログアウトや連携解除で早めに無効にできます。端末に残った未送信の記録は、送信期限の7日を過ぎたことを端末が確認したときに破棄します。</p>
         <p>削除した履歴が古い端末から再登録されないように、記事 ID や削除の基準時刻などを保持します。バックアップには、更新または廃棄まで削除前の情報が残る場合があります。</p>
       </section>
-      <section id="controls">
+      <section id="controls" tabindex="-1">
         <h2><span>07</span>記録の管理と削除</h2>
         <p>wikimf にログインし、設定の「Privacy &amp; data」を開くと、次の操作ができます。</p>
         <ul>
@@ -103,11 +100,16 @@
       </section>
       <section id="contact">
         <h2><span>08</span>お問い合わせと改定</h2>
-        <p>共通アカウントの退会や、ご自身の情報の開示・訂正・削除など、個別のご相談は<a href="https://forms.gle/2CBCPpTao1Q57B6EA" rel="noreferrer">お問い合わせフォーム（Google フォーム）</a>からお送りください。</p>
+        <h3>個別のご相談（非公開）</h3>
+        <p>共通アカウントの退会や、ご自身の情報の開示・訂正・削除など、個別のご相談はお問い合わせフォームで受け付けています。</p>
         <p>返信をご希望の場合は、連絡の取れるメールアドレスをご記入ください。パスワード、認証コード、復旧キーは入力しないでください。</p>
+        <a class="action-link" href="https://forms.gle/2CBCPpTao1Q57B6EA" rel="noreferrer">Google フォームで相談する（非公開）</a>
         <p>フォームに入力したお名前、メールアドレス、お問い合わせの種類、件名、本文は、Google フォームを通じて運営者に届きます。運営者はこれらの情報をお問い合わせの確認と回答に使います。Google による情報の取り扱いは、<a href="https://policies.google.com/privacy?hl=ja">Google のプライバシーポリシー</a>をご覧ください。</p>
-        <p>一般のご質問には<a href="https://github.com/caprice1026-disc/YurufuwaSystem/issues">GitHub Issues</a> もご利用いただけます。<strong>投稿は誰でも読めます。</strong>氏名やメールアドレス、読書履歴、認証情報などは書き込まないでください。</p>
+        <h3>一般のご質問（公開）</h3>
+        <p>使い方などの一般的なご質問には GitHub Issues もご利用いただけます。<strong>投稿は誰でも読めます。</strong>氏名やメールアドレス、読書履歴、認証情報などは書き込まないでください。</p>
+        <a class="action-link" href="https://github.com/caprice1026-disc/YurufuwaSystem/issues">GitHub Issues で質問する（公開）</a>
         <p>GitHub Issues に投稿した内容や投稿者のアカウント名は、質問への回答に使用します。投稿には GitHub のプライバシーに関する声明が適用されます。</p>
+        <h3>方針の改定</h3>
         <p>この方針を改定するときは、このページに変更内容と改定日を掲載します。重要な変更は公式サイトまたはサービス内でお知らせします。</p>
       </section>
       <a class="back" href="#top">↑ ページの先頭へ</a>
