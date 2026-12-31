@@ -1,0 +1,29 @@
+[Unit]
+Description=Verify and publish YurufuwaSystem static files
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/var/lib/yurufuwa-site/hold
+
+[Service]
+Type=oneshot
+User=yurufuwa-site
+Group=yurufuwa-site
+ExecStart=/usr/bin/python3 -IB /opt/yurufuwa-site/update.py
+StateDirectory=yurufuwa-site
+StateDirectoryMode=0755
+UMask=0022
+TimeoutStartSec=6min
+NoNewPrivileges=true
+CapabilityBoundingSet=
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=true
+MemoryDenyWriteExecute=true

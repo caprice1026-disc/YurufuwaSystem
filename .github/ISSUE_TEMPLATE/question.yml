@@ -1,0 +1,35 @@
+name: 一般のご質問
+description: ゆるふわシステムのサービス、利用規約、プライバシーポリシーについての質問
+title: "【質問】"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        この投稿は **インターネット上に公開** されます。ご自身のデータに関する依頼や退会手続きは、試用の案内を受けたときの非公開の連絡手段をご利用ください。
+        **脆弱性の詳細、メールアドレス、読書履歴、認証コード、秘密鍵などは掲載しないでください。** 画像やリンクにもご注意ください。
+  - type: dropdown
+    id: topic
+    attributes:
+      label: ご質問の対象
+      options:
+        - 公式サイト
+        - 共通アカウント
+        - wikimf
+        - 利用規約・プライバシーポリシー
+        - その他
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: ご質問の内容
+      placeholder: 例）読書記録を同期すると、読んだ記事がほかの人に表示されますか？
+    validations:
+      required: true
+  - type: checkboxes
+    id: public
+    attributes:
+      label: 公開前の確認
+      options:
+        - label: タイトル・本文・添付ファイルに個人情報や秘密情報が含まれていないことを確認しました。
+          required: true

@@ -1,0 +1,11 @@
+[Unit]
+Description=Check for new YurufuwaSystem site releases
+
+[Timer]
+OnBootSec=3min
+OnUnitInactiveSec=5min
+RandomizedDelaySec=15s
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target
