@@ -1,4 +1,5 @@
 """Check the static site with Python's standard library."""
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -6,10 +7,12 @@ from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1] / "public"
 ORIGIN = "https://yurufuwasystem.dev"
+CONTROLS = "/privacy/#controls"
 ISSUES = "https://github.com/caprice1026-disc/YurufuwaSystem/issues"
 CONTACT = "https://forms.gle/2CBCPpTao1Q57B6EA"
 PAGES = {"/": "ゆるふわシステム", "/services/": "サービス案内", "/terms/": "利用規約", "/privacy/": "プライバシーポリシー"}
 ASSETS = {"/site.css", "/favicon.svg"}
+NAVIGATION = ["/services/", "/services/#account", "/services/#contact"]
 
 
 def check(ok, message):
@@ -24,6 +27,13 @@ class Document(HTMLParser):
         self.stack = []
         self.ids = set()
         self.links = []
+        self.header = []
+        self.menu = []
+        self.contact_label = ""
+        self.sections = []
+        self.contact_links = set()
+        self.withdrawal_actions = set()
+        self.stylesheets = []
         self.footer = set()
         self.tags = []
         self.canonical = None
@@ -41,21 +51,62 @@ class Document(HTMLParser):
             check(attr.get("lang") == "ja", "language")
         if tag == "img":
             check("alt" in attr, "missing alt")
-        if tag == "link" and attr.get("rel") == "canonical":
-            self.canonical = attr["href"]
-        if "footer" in self.stack and tag == "a":
-            self.footer.add(attr["href"])
+        if tag == "link":
+            if attr.get("rel") == "canonical":
+                self.canonical = attr["href"]
+            if attr.get("rel") == "stylesheet":
+                self.stylesheets.append(attr["href"])
+        if tag == "section":
+            self.sections.append(attr.get("id"))
+        if tag == "a":
+            self.record_anchor(attr["href"])
         if tag in {"img", "link", "a"}:
             self.links.append(attr["src" if tag == "img" else "href"])
         if tag not in {"img", "meta", "br", "link", "hr", "wbr"}:
             self.stack.append(tag)
 
+    def record_anchor(self, href):
+        if "header" in self.stack:
+            self.header.append(href)
+            if "nav" in self.stack:
+                self.menu.append(href)
+        if "footer" in self.stack:
+            self.footer.add(href)
+        if "contact" in self.sections:
+            self.contact_links.add(href)
+        if "withdrawal" in self.sections and self.stack[-1] == "section":
+            self.withdrawal_actions.add(href)
+
     def handle_endtag(self, tag):
         check(self.stack and self.stack.pop() == tag, f"{self.path}: unexpected </{tag}>")
+        if tag == "section":
+            self.sections.pop()
 
     def handle_data(self, data):
         if "h1" in self.stack:
             self.heading += data
+        if "header" in self.stack and "a" in self.stack and self.header[-1] == "/services/#contact":
+            self.contact_label += data
+
+    def validate(self, title):
+        path = self.path
+        check(not self.stack and self.heading == title, f"{path}: heading or unclosed tag")
+        check(self.canonical == ORIGIN + path, f"{path}: canonical")
+        for tag in ("title", "h1", "header", "main", "footer"):
+            check(self.tags.count(tag) == 1, f"{path}: {tag}")
+        check(self.header == ["/", *NAVIGATION] and self.menu == NAVIGATION, f"{path}: header navigation")
+        check(self.contact_label.strip() == "お問い合わせ", f"{path}: contact label")
+        check({"/privacy/", "/terms/"} <= self.footer, f"{path}: footer")
+        if path != "/":
+            check(CONTACT in self.contact_links, f"{path}#contact: missing Google Form")
+            check(ISSUES in self.contact_links, f"{path}#contact: missing GitHub Issues")
+        if path in {"/services/", "/terms/"}:
+            check(CONTROLS in self.withdrawal_actions, f"{path}#withdrawal: separate records link")
+        if path == "/services/":
+            check(CONTACT in self.withdrawal_actions, f"{path}#withdrawal: separate contact form")
+        check(ASSETS <= {urlsplit(link).path for link in self.links}, f"{path}: assets")
+        check(len(self.stylesheets) == 1 and re.fullmatch(r"/site\.css\?v=[1-9][0-9]*", self.stylesheets[0]),
+              f"{path}: expected one versioned stylesheet")
 
 
 def main():
@@ -75,15 +126,10 @@ def main():
         doc = docs[path] = Document(path)
         doc.feed((ROOT / path[1:] / "index.html").read_text(encoding="utf-8"))
         doc.close()
-        check(not doc.stack and doc.heading == title, f"{path}: heading or unclosed tag")
-        check(doc.canonical == ORIGIN + path, f"{path}: canonical")
-        for tag in ("title", "h1", "header", "main", "footer"):
-            check(doc.tags.count(tag) == 1, f"{path}: {tag}")
-        check({"/privacy/", "/terms/"} <= doc.footer, f"{path}: footer")
-        check({ISSUES, "/", "/services/", "/services/#account"} <= set(doc.links), f"{path}: navigation")
-        if path in {"/services/", "/terms/", "/privacy/"}:
-            check(CONTACT in doc.links, f"{path}: contact form")
-        check(ASSETS <= {urlsplit(link).path for link in doc.links}, f"{path}: assets")
+        doc.validate(title)
+
+    stylesheets = {doc.stylesheets[0] for doc in docs.values()}
+    check(len(stylesheets) == 1, f"inconsistent CSS versions: {sorted(stylesheets)}")
 
     for path, doc in docs.items():
         for link in doc.links:
@@ -93,7 +139,7 @@ def main():
                 check(dest.path in docs or dest.path in ASSETS, link)
                 if dest.fragment:
                     check(dest.fragment in docs[dest.path].ids, f"{path}: {link}")
-    print(f"OK: {len(docs)} pages, {len(ASSETS)} assets, all internal links and anchors")
+    print(f"OK: {len(docs)} pages, {len(ASSETS)} assets, navigation, contacts, CSS and internal links")
 
 
 if __name__ == "__main__":
