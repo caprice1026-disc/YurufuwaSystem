@@ -24,7 +24,7 @@ a:hover { text-decoration-thickness: 2px; }
 a:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
 /* Keep focus on the destination, with a visible cue on its heading. */
 [tabindex="-1"]:focus { outline: none; }
-main:focus-visible h1, section:focus-visible > h2 {
+main:focus-visible h1, section:focus-visible > h2, .copy h3:focus-visible {
   outline: 2px solid var(--green);
   outline-offset: .4rem;
 }
@@ -136,7 +136,10 @@ footer small { color: var(--muted); font-size: .8125rem; }
   margin: 0 0 1rem;
 }
 .copy h3 { margin: 1.5rem 0 .5rem; font-size: 1.05rem; }
+.copy h3[id] { scroll-margin-top: 1rem; }
 .copy h3 + p { margin-top: 0; }
+/* Keep short control names together, but allow wrapping when text is enlarged. */
+.control-label { display: inline-block; max-width: 100%; }
 .copy h2 span { font: 500 .875rem monospace; color: var(--green); }
 .copy ul, .copy ol { line-height: 1.85; padding-left: 1.4em; }
 .copy li { margin-block: .55em; padding-left: .15em; }

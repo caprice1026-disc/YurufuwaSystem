@@ -1,6 +1,6 @@
 """Offline checks for site navigation, withdrawal actions and keyboard focus."""
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -37,15 +37,50 @@ def check_layout(page):
         assert rect["x"] >= 0 and rect["x"] + rect["width"] <= page.viewport_size["width"]
 
 
+def check_record_guidance(page, path, section):
+    assert "停止" in page.locator(f'.contents a[href="{section}"]').inner_text()
+    guide = page.locator(section).inner_text()
+    for label in ("設定を保存", "端末ごと", "本人確認", "確定", "履歴をすべて削除", "アカウントを削除",
+                  "未送信", "自動送信", "端末内の履歴", "ダウンロードした JSON", "ログイン情報",
+                  "サーバー側の端末認証", "Account & devices", "「Account」", "連携端末"):
+        assert label in guide, (path, label)
+
+    assert guide.index("停止前に同期") < guide.index("全端末からのクラウド記録") < guide.index("再開前")
+
+    # Explain local cleanup before either action can make those records inaccessible.
+    warning = guide.index("連携解除やアカウント削除の前に")
+    first_action = min(guide.index("「端末を解除」"), guide.index("「アカウントを削除」"))
+    assert warning < first_action, path
+
+    logout = page.locator("#account").inner_text() if path == "/services/" else guide
+    assert "共通アカウントの設定からもログアウト" in logout
+    if path == "/privacy/":
+        assert "ログアウトや連携解除で早めに無効" not in page.locator("#retention").inner_text()
+        assert "このブラウザ" in guide and "端末認証は失効しません" in guide
+        assert "停止・消去の前に同期" in page.locator("#device-data + p").inner_text()
+        assert guide.index("同じ名前") < guide.index("「解除する」")
+        cleanup = guide[warning:first_action]
+        for control in ("保存済みの未送信を破棄", "端末内の記事履歴をすべて消去"):
+            assert control in cleanup, control
+        # Android's button label varies by version. The switch and scope are the same.
+        assert cleanup.index("「クラウド読書記録に同意」をオフ") < cleanup.index("未送信記録の破棄")
+        assert "同じアカウントで以前に連携" in cleanup
+
+
+def check_control_labels(page, section):
+    labels = page.locator(f"{section} .control-label")
+    assert {"「Privacy & data」", "「設定を保存」"} <= set(labels.all_text_contents())
+    for label in labels.element_handles():
+        one_line = label.evaluate("el => el.offsetHeight <= parseFloat(getComputedStyle(el).lineHeight) + 1")
+        assert one_line, label.inner_text()
+
+
 def check_document_shortcuts(page, path):
     page.goto(ORIGIN + path)
     section = {"/services/": "#withdrawal", "/privacy/": "#controls"}.get(path)
     if section:
-        guide = page.locator(section).inner_text()
-        assert "停止" in page.locator(f'.contents a[href="{section}"]').inner_text()
-        for label in ("全端末からのクラウド記録", "設定を保存", "端末ごと", "本人確認", "確定",
-                      "履歴をすべて削除", "アカウントを削除"):
-            assert label in guide, (path, label)
+        check_record_guidance(page, path, section)
+        check_control_labels(page, section)
 
     page.locator('.contents a[href="#contact"]').tap()
     page.wait_for_url(ORIGIN + path + "#contact")
@@ -57,23 +92,70 @@ def check_document_shortcuts(page, path):
     page.wait_for_url(ORIGIN + "/")
 
 
-def check_withdrawal(page, path, activate):
+def activate_center(link, activate):
+    link.evaluate("el => el.scrollIntoView({block: 'center'})")
+    # A wrapped inline link can have a bounding box whose centre misses both lines.
+    assert link.evaluate("el => el.getClientRects().length === 1"), link.inner_text()
+    box = link.bounding_box()
+    assert box and box["height"] >= 44, link.inner_text()
+    activate(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+
+
+def check_records_link(page, path, activate):
     page.goto(ORIGIN + path + "#withdrawal")
     check_layout(page)
     if path == "/services/":
-        assert page.locator("#withdrawal h3").count() >= 2
         label = page.locator('#withdrawal a[href^="https://forms.gle/"]').inner_text()
         assert "個別" in label and "Google フォーム" in label and "非公開" in label
 
-    link = page.locator('#withdrawal a[href="/privacy/#controls"]')
-    link.evaluate("el => el.scrollIntoView({block: 'center'})")
-    # A wrapped inline link can have a bounding box whose centre misses both lines.
-    assert link.evaluate("el => el.getClientRects().length === 1"), path
-    box = link.bounding_box()
-    assert box and box["height"] >= 44, path
-    activate(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    activate_center(page.locator('#withdrawal a[href="/privacy/#controls"]'), activate)
     page.wait_for_url(ORIGIN + "/privacy/#controls")
     assert page.locator("#controls:focus h2").evaluate(IN_VIEW)
+
+
+def follow_step(page, href, activate):
+    destination = urljoin(page.url, href)
+    link = page.locator(f'.copy a[href="{href}"]')
+    if activate:
+        activate_center(link, activate)
+    else:
+        page.keyboard.press("Tab")
+        assert link.evaluate("el => el === document.activeElement"), href
+        page.keyboard.press("Enter")
+    page.wait_for_url(destination)
+    heading = page.locator(f'h3#{urlsplit(destination).fragment}:focus')
+    assert heading.evaluate(IN_VIEW), destination
+    if not activate:
+        assert heading.evaluate("el => getComputedStyle(el).outlineStyle === 'solid'"), destination
+
+
+def check_back(page, previous, href):
+    page.go_back()
+    page.wait_for_url(ORIGIN + previous)
+    # History navigation may show the fragment heading or restore the previous scroll position.
+    fragment = urlsplit(previous).fragment
+    targets = f'h3#{fragment}, section#{fragment} > h2, .copy a[href="{href}"]'
+    page.wait_for_function(f"selector => Array.from(document.querySelectorAll(selector)).some({IN_VIEW})", arg=targets)
+
+
+def check_steps(page, activate=None):
+    page.goto(ORIGIN + "/services/")
+    page.locator('.contents a[href="#withdrawal"]').focus()
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#withdrawal:focus")
+    follow_step(page, "/privacy/#device-data", activate)
+    follow_step(page, "#unlink-device", activate)
+    check_back(page, "/privacy/#device-data", "#unlink-device")
+    check_back(page, "/services/#withdrawal", "/privacy/#device-data")
+
+    page.goto(ORIGIN + "/privacy/#controls")
+    previous = "/services/#account"
+    for step in ("/services/#wikimf-withdrawal", "/services/#account-withdrawal"):
+        if not activate:
+            page.locator(f'#controls a[href="{previous}"]').focus()
+        follow_step(page, step, activate)
+        check_back(page, "/privacy/#controls", step)
+        previous = step
 
 
 def check_contact_menu(page, path):
@@ -134,10 +216,12 @@ def check_navigation(page):
             check_contact_menu(page, path)
         for path in PAGES[1:]:
             check_document_shortcuts(page, path)
-        for path in ("/services/", "/terms/"):
-            for activate in (page.mouse.click, page.touchscreen.tap):
-                check_withdrawal(page, path, activate)
-        print(f"OK: {width}px, contact menu, document shortcuts, mouse and touch")
+        check_steps(page)
+        for activate in (page.mouse.click, page.touchscreen.tap):
+            for path in ("/services/", "/terms/"):
+                check_records_link(page, path, activate)
+            check_steps(page, activate)
+        print(f"OK: {width}px, contact, shortcuts, procedure links, Back, keyboard, mouse and touch")
 
     for width, height, font_size in ((320, 640, 16), (960, 540, 16), (960, 540, 32)):
         page.set_viewport_size({"width": width, "height": height})
