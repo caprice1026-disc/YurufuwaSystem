@@ -30,7 +30,8 @@ a:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
 .bar a:hover, .bar a[aria-current] { text-decoration: underline; }
 header .bar { padding-block: 14px; border-bottom: 1px solid var(--line); }
 .brand { color: var(--ink); font-weight: 700; gap: .6em; letter-spacing: .015em; }
-.ask, footer nav { font-size: .875rem; font-weight: 550; }
+.primary { display: flex; align-items: center; flex-wrap: wrap; gap: 1.8rem; }
+.primary, footer nav { font-size: .875rem; font-weight: 550; }
 .ask svg { margin-left: .4em; }
 footer .bar { padding-block: 20px; border-top: 1px solid var(--line); }
 footer small { color: var(--muted); font-size: .8125rem; }
@@ -96,12 +97,15 @@ p { font-size: 1rem; line-height: 1.9; }
   .contents ol { columns: 2 13rem; column-gap: 2.5rem; }
   .contents li { break-inside: avoid; }
 }
+@media (max-width: 650px) {
+  header .bar { flex-direction: column; gap: 0; padding: .5rem 0 .25rem; }
+  .primary { width: min(100%, 24rem); gap: .4rem; justify-content: space-between; }
+  .primary a { font-size: .8125rem; }
+}
 @media (max-width: 560px) {
-  header .bar { padding-block: 9px; gap: .4rem; }
   .brand { font-size: .9rem; gap: .4em; }
   .brand img { width: 30px; height: auto; }
-  .ask span { display: none; }
-  .ask, footer nav { font-size: .8125rem; }
+  footer nav { font-size: .8125rem; }
   footer .bar { flex-direction: column-reverse; gap: .55rem; padding: .75rem 0 1.5rem; }
   footer nav { gap: 1.5em; justify-content: center; }
 }

@@ -2,15 +2,16 @@
 
 [ゆるふわシステムの公式サイト](https://yurufuwasystem.dev/)を管理するリポジトリです。共通アカウントと Wikipedia の読書記録サービス「wikimf」は現在、試用のご案内を受けた方が対象です。
 
+- [サービス案内・共通アカウント](https://yurufuwasystem.dev/services/)
 - [利用規約](https://yurufuwasystem.dev/terms/)
 - [プライバシーポリシー](https://yurufuwasystem.dev/privacy/)
 - [一般のご質問（GitHub Issues）](https://github.com/caprice1026-disc/YurufuwaSystem/issues)
 
-Issues の投稿はすべて公開されます。連絡先、読書履歴、認証情報、脆弱性の詳細は投稿しないでください。個別の退会やデータに関するご相談は、試用時の非公開の連絡手段をご利用ください。
+Issues の投稿はすべて公開されます。連絡先、読書履歴、認証情報、脆弱性の詳細は投稿しないでください。個別の退会やデータに関するご相談は、[お問い合わせの案内](https://yurufuwasystem.dev/services/#contact)をご覧ください。
 
 ## 編集と確認
 
-配信するファイルは `public/` にまとめています。トップページは `index.html`、各文書は `terms/index.html` と `privacy/index.html` です。全ページで同じヘッダー、フッター、`site.css` と `favicon.svg` を使います。CSS の変更時は各ページの参照先のバージョンも更新してください。
+配信するファイルは `public/` にまとめています。トップページは `index.html`、サービス案内は `services/index.html`、各文書は `terms/index.html` と `privacy/index.html` です。全ページで同じヘッダー、フッター、`site.css` と `favicon.svg` を使います。CSS の変更時は各ページの参照先のバージョンも更新してください。
 
 Python 3.10 以降の標準ライブラリだけで確認できます。
 

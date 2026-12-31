@@ -14,7 +14,7 @@ REPO_ID = 1519536887
 OWNER_ID = 108645246
 ORIGIN = "https://yurufuwasystem.dev"
 STATE = Path("/var/lib/yurufuwa-site")
-FILES = ("index.html", "terms/index.html", "privacy/index.html", "site.css", "favicon.svg")
+FILES = ("index.html", "services/index.html", "terms/index.html", "privacy/index.html", "site.css", "favicon.svg")
 VERSION = r"(0|[1-9][0-9]{0,5})"
 MAX_FILE = 256 * 1024
 
