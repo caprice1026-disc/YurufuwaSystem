@@ -1,6 +1,6 @@
 # YurufuwaSystem
 
-[ゆるふわシステムの公式サイト](https://yurufuwasystem.dev/)を管理するリポジトリです。共通アカウントと Wikipedia の読書記録サービス「wikimf」は現在、試用のご案内を受けた方が対象です。
+[ゆるふわシステムの公式サイト](https://yurufuwasystem.dev/)を管理するリポジトリです。Wikipedia の読書記録サービス「wikimf」の Web 版と共通アカウントはどなたでも利用できます。
 
 - [サービス案内・共通アカウント](https://yurufuwasystem.dev/services/)
 - [利用規約](https://yurufuwasystem.dev/terms/)
