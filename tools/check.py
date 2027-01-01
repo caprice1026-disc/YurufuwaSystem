@@ -11,6 +11,7 @@ ISSUES = "https://github.com/caprice1026-disc/YurufuwaSystem/issues"
 CONTACT = "https://forms.gle/2CBCPpTao1Q57B6EA"
 PAGES = {"/": "ゆるふわシステム", "/services/": "サービス案内", "/terms/": "利用規約", "/privacy/": "プライバシーポリシー"}
 ASSETS = {"/site.css", "/favicon.svg"}
+CRAWLER_FILES = {"sitemap.xml", "robots.txt"}
 NAVIGATION = ["/services/", "/services/#account", "/services/#contact"]
 # Keep these as standalone links so their full tap area stays active on narrow screens.
 SECTION_ACTIONS = {
@@ -117,14 +118,30 @@ class Document(HTMLParser):
               f"{path}: expected one versioned stylesheet")
 
 
+def check_sitemap():
+    robots = (ROOT / "robots.txt").read_text(encoding="utf-8")
+    check(robots == f"Sitemap: {ORIGIN}/sitemap.xml\n", "robots.txt: expected only the sitemap declaration")
+    ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    root = ElementTree.parse(ROOT / "sitemap.xml").getroot()
+    check(root.tag == ns + "urlset" and not root.attrib, "sitemap: expected urlset")
+    urls = []
+    for entry in root:
+        check(entry.tag == ns + "url" and not entry.attrib and len(entry) == 1, "sitemap: expected url")
+        loc = entry[0]
+        check(loc.tag == ns + "loc" and not loc.attrib and len(loc) == 0 and loc.text, "sitemap: expected loc")
+        urls.append(loc.text)
+    check(sorted(urls) == sorted(ORIGIN + path for path in PAGES), "sitemap: list each canonical page once")
+
+
 def main():
-    files = {key.lstrip("/") + "index.html" for key in PAGES} | {a[1:] for a in ASSETS}
+    files = {key.lstrip("/") + "index.html" for key in PAGES} | {a[1:] for a in ASSETS} | CRAWLER_FILES
     entries = list(ROOT.rglob("*"))
     check(not ROOT.is_symlink() and not any(p.is_symlink() for p in entries), "symlink")
     check({p.relative_to(ROOT).as_posix() for p in entries if p.is_file()} == files, "public files")
     for file in files:
         data = (ROOT / file).read_bytes()
         check(0 < len(data) <= 262144 and "\ufffd" not in data.decode(), file)
+    check_sitemap()
     icon = ElementTree.parse(ROOT / "favicon.svg")
     for el in icon.iter():
         check(el.tag.rsplit("}", 1)[-1] in {"svg", "path", "circle"}, el.tag)
@@ -147,7 +164,7 @@ def main():
                 check(dest.path in docs or dest.path in ASSETS, link)
                 if dest.fragment:
                     check(dest.fragment in docs[dest.path].ids, f"{path}: {link}")
-    print(f"OK: {len(docs)} pages, {len(ASSETS)} assets, navigation, contacts, CSS and internal links")
+    print(f"OK: {len(docs)} pages, {len(ASSETS)} assets, sitemap, robots.txt, navigation, contacts, CSS and internal links")
 
 
 if __name__ == "__main__":

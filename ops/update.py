@@ -14,7 +14,8 @@ REPO_ID = 1519536887
 OWNER_ID = 108645246
 ORIGIN = "https://yurufuwasystem.dev"
 STATE = Path("/var/lib/yurufuwa-site")
-FILES = ("index.html", "services/index.html", "terms/index.html", "privacy/index.html", "site.css", "favicon.svg")
+FILES = ("index.html", "services/index.html", "terms/index.html", "privacy/index.html",
+         "site.css", "favicon.svg", "sitemap.xml", "robots.txt")
 VERSION = r"(0|[1-9][0-9]{0,5})"
 MAX_FILE = 256 * 1024
 
@@ -108,7 +109,12 @@ def fetch(release):
 def probe(tag, files):
     for name, body in files.items():
         path = name.removesuffix("index.html")
-        actual = read_url(f"{ORIGIN}/{path}?deploy={tag}", MAX_FILE)
+        actual = read_url(f"{ORIGIN}/{path}?verify={tag}", MAX_FILE)
+        # Cloudflare may prepend policy comments. Never ignore extra directives.
+        if name == "robots.txt" and actual.endswith(body):
+            prefix = actual.removesuffix(body)
+            if prefix.endswith(b"\n") and all(not line.strip() or line.startswith(b"#") for line in prefix.splitlines()):
+                continue
         require(actual == body, f"published file mismatch: {name}")
 
 

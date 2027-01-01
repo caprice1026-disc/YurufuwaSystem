@@ -80,6 +80,26 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             site.validate_bundle(good, self.tree)
 
+    def test_crawler_files_are_required(self):
+        for path in ("sitemap.xml", "robots.txt"):
+            files = self.files.copy()
+            files.pop(path)
+            with self.assertRaises(ValueError):
+                site.validate_bundle(self.bundle(files), self.tree)
+
+    def test_edge_may_only_prepend_comments_to_robots(self):
+        robots = self.files["robots.txt"]
+        with patch.object(site, "read_url", return_value=b"# Policy\r\n\n" + robots):
+            site.probe(TAG, {"robots.txt": robots})
+        for body in (b"# Missing\n", b"# " + robots, b"# Header\rDisallow: /\n" + robots,
+                     b"Disallow: /\n" + robots,
+                     robots + b"Allow: /\n", b"Sitemap: https://example.org/\n" + robots):
+            with patch.object(site, "read_url", return_value=body), self.assertRaises(ValueError):
+                site.probe(TAG, {"robots.txt": robots})
+        xml = self.files["sitemap.xml"]
+        with patch.object(site, "read_url", return_value=b"# Extra\n" + xml), self.assertRaises(ValueError):
+            site.probe(TAG, {"sitemap.xml": xml})
+
     @unittest.skipIf(os.name == "nt", "Production uses POSIX symlinks")
     def test_publish_and_rollback(self):
         with tempfile.TemporaryDirectory() as base, patch.object(site, "STATE", Path(base)):
