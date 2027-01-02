@@ -164,6 +164,10 @@ def main():
                 check(dest.path in docs or dest.path in ASSETS, link)
                 if dest.fragment:
                     check(dest.fragment in docs[dest.path].ids, f"{path}: {link}")
+    checker = "https://checker.yurufuwasystem.dev/"
+    check(all(checker in docs[path].links for path in ("/", "/services/")), "missing checker link")
+    check("/privacy/#checker" in docs["/services/"].links, "missing checker privacy notice")
+    check("/services/#checker" in docs["/terms/"].links, "missing checker scope")
     print(f"OK: {len(docs)} pages, {len(ASSETS)} assets, sitemap, robots.txt, navigation, contacts, CSS and internal links")
 
 
